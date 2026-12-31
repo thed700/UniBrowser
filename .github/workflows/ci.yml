@@ -33,6 +33,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+        working-directory: android
       - name: Unit tests (JVM modules, incl. shared-contract tests)
         run: ./gradlew test
         working-directory: android

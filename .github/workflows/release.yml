@@ -14,14 +14,32 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Decode keystore
-        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
-      - name: Build signed APKs (arm64-v8a, armeabi-v7a, universal)
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+      - name: Decode keystore or create throwaway CI key
         env:
-          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SECRET_KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$SECRET_KEYSTORE_B64" ]; then
+            echo "$SECRET_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PASSWORD=$SECRET_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$SECRET_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secrets configured - signing with a THROWAWAY key."
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" \
+              -storepass ci-temp-pass -keypass ci-temp-pass \
+              -alias ci-temp -keyalg RSA -keysize 2048 -validity 30 \
+              -dname "CN=UniBrowser CI (throwaway)"
+            echo "KEYSTORE_PASSWORD=ci-temp-pass" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=ci-temp" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=ci-temp-pass" >> "$GITHUB_ENV"
+          fi
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Build signed APKs (arm64-v8a, armeabi-v7a, universal)
         run: |
           VER="${GITHUB_REF_NAME#v}"
           ./gradlew :app:assembleRelease -PversionName="$VER" -PversionCode="$GITHUB_RUN_NUMBER"

@@ -20,7 +20,6 @@ const cache = join(root, '.cache', 'downloads');
 mkdirSync(out, { recursive: true }); mkdirSync(cache, { recursive: true });
 const exe = (n) => (platform === 'win' ? `${n}.exe` : n);
 
-// Pinned where upstream offers stable URLs; "latest" ones are verified against the checksum file published next to them.
 const SRC = {
   ytdlp: {
     file: platform === 'win' ? 'yt-dlp.exe' : 'yt-dlp_linux',
@@ -32,7 +31,6 @@ const SRC = {
     base: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/',
     sums: 'checksums.sha256',
   },
-  // yt-dlp needs a JavaScript runtime to extract from YouTube; it auto-detects `deno` on PATH (we prepend resources/bin).
   deno: {
     file: platform === 'win' ? 'deno-x86_64-pc-windows-msvc.zip' : 'deno-x86_64-unknown-linux-gnu.zip',
     base: 'https://github.com/denoland/deno/releases/latest/download/',
@@ -71,11 +69,24 @@ async function fetchVerified({ file, base, sums }) {
 
 function extract(archive, into) {
   rmSync(into, { recursive: true, force: true }); mkdirSync(into, { recursive: true });
-  // Windows ships bsdtar (handles zip + tar.xz); GNU tar on Linux needs unzip for .zip files.
-  const useUnzip = archive.endsWith('.zip') && process.platform !== 'win32';
-  const r = useUnzip ? spawnSync('unzip', ['-q', '-o', archive, '-d', into], { stdio: 'inherit' })
-                     : spawnSync('tar', ['-xf', archive, '-C', into], { stdio: 'inherit' });
-  if (r.status !== 0) throw new Error(`extracting ${archive} failed`);
+  const isZip = archive.endsWith('.zip');
+  let r;
+  if (process.platform === 'win32') {
+    const bsdtar = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    r = existsSync(bsdtar) && spawnSync(bsdtar, ['-xf', archive, '-C', into], { stdio: 'inherit' });
+    if ((!r || r.status !== 0) && isZip) {
+      r = spawnSync(
+        'powershell',
+        ['-NoProfile', '-NonInteractive', '-Command', `Expand-Archive -LiteralPath '${archive}' -DestinationPath '${into}' -Force`],
+        { stdio: 'inherit' }
+      );
+    }
+  } else if (isZip) {
+    r = spawnSync('unzip', ['-q', '-o', archive, '-d', into], { stdio: 'inherit' });
+  } else {
+    r = spawnSync('tar', ['-xf', archive, '-C', into], { stdio: 'inherit' });
+  }
+  if (!r || r.status !== 0) throw new Error(`extracting ${archive} failed`);
 }
 
 function find(dir, name) {
