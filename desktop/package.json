@@ -1,0 +1,47 @@
+{
+  "name": "unibrowser-desktop",
+  "productName": "UniBrowser",
+  "version": "0.1.0",
+  "description": "Browser with a built-in media sniffer and download manager",
+  "license": "GPL-3.0-or-later",
+  "author": "UniBrowser contributors",
+  "homepage": "https://github.com/thed700/UniBrowser",
+  "main": "src/main/main.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "validate-contracts": "node scripts/validate-contracts.mjs",
+    "fetch-binaries": "node scripts/fetch-binaries.mjs",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux AppImage deb --publish never"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3"
+  },
+  "devDependencies": {
+    "ajv": "^8.21.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "org.unibrowser.app",
+    "productName": "UniBrowser",
+    "copyright": "Copyright (c) UniBrowser contributors, GPL-3.0-or-later",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [
+      { "from": "resources/bin/${os}", "to": "bin", "filter": ["**/*"] }
+    ],
+    "artifactName": "UniBrowser-${version}-${os}-${arch}.${ext}",
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "UniBrowser-${version}-windows-setup-${arch}.${ext}" },
+    "portable": { "artifactName": "UniBrowser-${version}-windows-portable-${arch}.${ext}" },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "deb", "arch": ["x64"] }],
+      "category": "Network",
+      "maintainer": "UniBrowser contributors",
+      "synopsis": "Browser with media sniffer and download manager"
+    }
+  }
+}

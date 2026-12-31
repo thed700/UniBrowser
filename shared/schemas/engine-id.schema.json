@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unibrowser.org/schemas/engine-id.schema.json",
+  "title": "EngineId",
+  "description": "Logical download engine. Platforms may map several ids onto one backend (desktop runs http + torrent through aria2c).",
+  "type": "string",
+  "enum": ["http", "torrent", "ytdlp"]
+}

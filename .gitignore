@@ -1,0 +1,29 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# Secrets
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.env
+
+# Android / Gradle
+android/.gradle/
+android/**/build/
+android/.kotlin/
+android/captures/
+*.apk
+*.aab
+
+# Desktop
+desktop/node_modules/
+desktop/dist/
+desktop/resources/bin/*
+!desktop/resources/bin/.gitkeep
+desktop/.cache/

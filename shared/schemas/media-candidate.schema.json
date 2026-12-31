@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unibrowser.org/schemas/media-candidate.schema.json",
+  "title": "MediaCandidate",
+  "description": "A media resource detected by the sniffer on a web page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "url", "pageUrl", "kind", "source", "detectedAt"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "url": { "type": "string", "minLength": 1 },
+    "pageUrl": { "type": "string" },
+    "kind": { "enum": ["video", "audio", "hls", "dash", "other"] },
+    "source": { "enum": ["network", "dom", "extractor"] },
+    "mime": { "type": ["string", "null"] },
+    "sizeBytes": { "type": ["integer", "null"], "minimum": 0 },
+    "title": { "type": ["string", "null"] },
+    "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+    "detectedAt": { "type": "integer", "minimum": 0, "description": "Unix epoch milliseconds" }
+  }
+}

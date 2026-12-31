@@ -1,0 +1,20 @@
+{
+  "description": "Shared classification cases. Both the desktop sniffer and the Android extension must agree. expect=null means: not a media candidate.",
+  "cases": [
+    { "name": "mp4 by mime",        "url": "https://cdn.example.com/a/clip",          "mime": "video/mp4",                         "status": 200, "size": 5000000, "expect": "video" },
+    { "name": "webm range 206",     "url": "https://cdn.example.com/a/clip.webm",     "mime": "video/webm",                        "status": 206, "size": 9000000, "expect": "video" },
+    { "name": "mp3 by mime",        "url": "https://cdn.example.com/a/song",          "mime": "audio/mpeg",                        "status": 200, "size": 4000000, "expect": "audio" },
+    { "name": "hls by mime",        "url": "https://cdn.example.com/live/master",     "mime": "application/vnd.apple.mpegurl",     "status": 200, "size": null,    "expect": "hls" },
+    { "name": "hls by x-mpegurl",   "url": "https://cdn.example.com/live/index",      "mime": "application/x-mpegURL",             "status": 200, "size": null,    "expect": "hls" },
+    { "name": "hls by extension",   "url": "https://cdn.example.com/live/index.m3u8?token=1", "mime": "text/plain",               "status": 200, "size": null,    "expect": "hls" },
+    { "name": "dash by mime",       "url": "https://cdn.example.com/dash/manifest",   "mime": "application/dash+xml",              "status": 200, "size": null,    "expect": "dash" },
+    { "name": "dash by extension",  "url": "https://cdn.example.com/dash/manifest.mpd", "mime": "application/xml",                 "status": 200, "size": null,    "expect": "dash" },
+    { "name": "octet-stream mp4",   "url": "https://cdn.example.com/dl/file.mp4",     "mime": "application/octet-stream",          "status": 200, "size": 7000000, "expect": "video" },
+    { "name": "ts segment ignored", "url": "https://cdn.example.com/live/seg001.ts",  "mime": "video/mp2t",                        "status": 200, "size": 900000,  "expect": null },
+    { "name": "m4s segment ignored","url": "https://cdn.example.com/dash/seg_1.m4s",  "mime": "video/iso.segment",                 "status": 200, "size": 900000,  "expect": null },
+    { "name": "tiny clip ignored",  "url": "https://cdn.example.com/ui/click.mp3",    "mime": "audio/mpeg",                        "status": 200, "size": 20000,   "expect": null },
+    { "name": "404 ignored",        "url": "https://cdn.example.com/a/clip.mp4",      "mime": "video/mp4",                         "status": 404, "size": 5000000, "expect": null },
+    { "name": "html ignored",       "url": "https://example.com/watch",               "mime": "text/html",                         "status": 200, "size": 40000,   "expect": null },
+    { "name": "image ignored",      "url": "https://example.com/pic.png",             "mime": "image/png",                         "status": 200, "size": 400000,  "expect": null }
+  ]
+}

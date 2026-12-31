@@ -1,0 +1,12 @@
+{
+  "id": "mc-2",
+  "url": "https://cdn.example.com/live/master.m3u8",
+  "pageUrl": "https://example.com/live",
+  "kind": "hls",
+  "source": "network",
+  "mime": "application/vnd.apple.mpegurl",
+  "sizeBytes": null,
+  "title": "Live stream",
+  "headers": { "Referer": "https://example.com/live" },
+  "detectedAt": 1766700001000
+}

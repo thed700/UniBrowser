@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+  <title>UniBrowser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="chrome">
+    <div id="tabstrip"><div id="tabs"></div><button id="newtab" title="New tab">+</button></div>
+    <div id="toolbar">
+      <button id="back" title="Back">←</button>
+      <button id="forward" title="Forward">→</button>
+      <button id="reload" title="Reload">⟳</button>
+      <input id="url" type="text" spellcheck="false" placeholder="Search or enter address">
+      <button id="adblock" title="Ad & tracker blocking" class="toggle">Block</button>
+      <button id="media" title="Detected media & downloads">⬇<span id="badge" hidden>0</span></button>
+    </div>
+  </div>
+  <aside id="panel" hidden>
+    <nav id="panel-tabs"><button data-tab="media" class="active">Media</button><button data-tab="downloads">Downloads</button></nav>
+    <section id="pane-media">
+      <div class="card">
+        <div class="label">This page</div>
+        <div class="row">
+          <button id="dl-video" class="primary">Video (yt-dlp)</button>
+          <button id="dl-audio">MP3 (yt-dlp)</button>
+        </div>
+        <div class="hint">Works for YouTube, TikTok, X, Instagram and 1000+ other sites.</div>
+      </div>
+      <div class="label">Detected streams</div>
+      <ul id="candidates"></ul>
+      <div id="no-candidates" class="hint">Nothing detected yet. Play a video on the page.</div>
+    </section>
+    <section id="pane-downloads" hidden>
+      <form id="add-form" class="row"><input id="add-url" type="text" placeholder="Paste a URL or magnet link"><button class="primary">Add</button></form>
+      <ul id="downloads"></ul>
+      <div id="no-downloads" class="hint">No downloads yet.</div>
+    </section>
+  </aside>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{ "id": "t-3", "engine": "torrent", "state": "paused", "source": { "url": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567" }, "progress": { "bytesDone": 0, "bytesTotal": null, "speedBps": 0 }, "createdAt": 1766700002000 }

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unibrowser.org/schemas/download-task.schema.json",
+  "title": "DownloadTask",
+  "description": "A unit of work in the download queue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "engine", "state", "source", "createdAt"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "engine": { "$ref": "https://unibrowser.org/schemas/engine-id.schema.json" },
+    "state": { "enum": ["queued", "downloading", "paused", "completed", "failed", "canceled"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "minLength": 1 },
+        "pageUrl": { "type": ["string", "null"] },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "title": { "type": ["string", "null"] },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bytesDone": { "type": "integer", "minimum": 0 },
+        "bytesTotal": { "type": ["integer", "null"], "minimum": 0 },
+        "speedBps": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "destination": { "type": ["string", "null"] },
+    "error": { "type": ["string", "null"] },
+    "createdAt": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": ["integer", "null"], "minimum": 0 },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": { "type": ["string", "null"] },
+        "audioOnly": { "type": ["boolean", "null"] },
+        "audioFormat": { "enum": ["mp3", "m4a", null] }
+      }
+    }
+  }
+}

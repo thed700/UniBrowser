@@ -1,0 +1,13 @@
+{
+  "id": "t-2",
+  "engine": "ytdlp",
+  "state": "downloading",
+  "source": { "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "pageUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "headers": { "Referer": "https://www.youtube.com/" } },
+  "title": "Example video",
+  "progress": { "bytesDone": 5242880, "bytesTotal": 104857600, "speedBps": 1048576 },
+  "destination": null,
+  "error": null,
+  "createdAt": 1766700000000,
+  "updatedAt": 1766700005000,
+  "options": { "format": "bv*+ba/b", "audioOnly": false, "audioFormat": null }
+}

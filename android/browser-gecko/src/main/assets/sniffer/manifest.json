@@ -1,0 +1,9 @@
+{
+  "manifest_version": 2,
+  "name": "UniBrowser Sniffer",
+  "version": "0.1.0",
+  "description": "Detects video, audio and streaming manifests and reports them to the app.",
+  "browser_specific_settings": { "gecko": { "id": "sniffer@unibrowser.org" } },
+  "permissions": ["webRequest", "webNavigation", "<all_urls>", "nativeMessaging"],
+  "background": { "scripts": ["classify.js", "background.js"] }
+}
