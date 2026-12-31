@@ -1,9 +1,16 @@
-plugins { alias(libs.plugins.android.library) }
+plugins {
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+}
 
 android {
-    namespace = "org.unibrowser.download.torrent"
-    compileSdk = 37
-    defaultConfig { minSdk = 24 }
+    namespace = "org.unibrowser.downloader.torrent"
+    compileSdk = 35
+
+    defaultConfig {
+        minSdk = 24
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -11,7 +18,10 @@ android {
 }
 
 dependencies {
-    api(project(":download-core"))
-    implementation(libs.jlibtorrent)
-    implementation(libs.jlibtorrent.android)
+    implementation(project(":download-core"))
+    implementation(project(":core-model"))
+
+    implementation(libs.coroutines)
+    implementation(libs.jlibtorrent.arm)
+    implementation(libs.jlibtorrent.arm64)
 }

@@ -73,7 +73,7 @@ jobs:
 
   linux:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: desktop } }
+    defaults: { run: { shell: bash, working-directory: desktop } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

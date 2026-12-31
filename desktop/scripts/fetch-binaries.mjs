@@ -58,10 +58,17 @@ async function fetchVerified({ file, base, sums }) {
     const sumsFile = join(cache, `${file}.sums`);
     rmSync(sumsFile, { force: true });
     await download(base + sums, sumsFile);
-    const line = readFileSync(sumsFile, 'utf8').split(/\r?\n/).find((l) => l.trim().endsWith(file));
+    const content = readFileSync(sumsFile, 'utf8');
+    const line =
+      content.split(/\r?\n/).find((l) => l.includes(file)) ||
+      content.split(/\r?\n/).find((l) => /^[0-9a-fA-F]{64}/.test(l.trim()));
     if (!line) throw new Error(`no checksum for ${file} in ${sums}`);
-    const expected = line.trim().split(/\s+/)[0].toLowerCase();
-    if (sha256(dest) !== expected) { rmSync(dest, { force: true }); throw new Error(`checksum mismatch for ${file}`); }
+    const expected = line.trim().split(/\s+/)[0].replace(/^\*/, '').toLowerCase();
+    const actual = sha256(dest).toLowerCase();
+    if (actual !== expected) {
+      rmSync(dest, { force: true });
+      throw new Error(`checksum mismatch for ${file}: expected ${expected}, got ${actual}`);
+    }
     console.log(`  sha256 ok (${expected.slice(0, 12)}…)`);
   }
   return dest;
