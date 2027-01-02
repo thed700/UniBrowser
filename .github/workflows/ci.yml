@@ -34,7 +34,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x gradlew
         working-directory: android
       - name: Unit tests (JVM modules, incl. shared-contract tests)

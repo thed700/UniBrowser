@@ -15,7 +15,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Accept Android SDK licenses (SDK is preinstalled on the runner)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Make gradlew executable
         run: chmod +x gradlew
       - name: Build signed APKs (arm64-v8a, armeabi-v7a, universal)
