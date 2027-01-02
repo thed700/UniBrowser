@@ -32,9 +32,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - run: chmod +x gradlew
         working-directory: android
       - name: Unit tests (JVM modules, incl. shared-contract tests)
         run: ./gradlew test

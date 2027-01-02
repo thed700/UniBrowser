@@ -11,7 +11,7 @@ Open source, GPL-3.0-or-later.
 - **Torrents and magnet links**
 - Heavy engines load lazily, so plain browsing stays light
 
-> **Status: early scaffold (v0.1).** The desktop app is runnable end to end (sniff → download). The Android app is a first
+> **Status: early scaffold (v1.5).** The desktop app is runnable end to end (sniff → download). The Android app is a first
 > pass that has not yet been compiled on a device. See [docs/architecture.md](docs/architecture.md) and the roadmap there.
 
 ## Install

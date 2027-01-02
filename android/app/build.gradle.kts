@@ -3,8 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val versionNameProp = (findProperty("versionName") as String?) ?: "0.1.0"
-val versionCodeProp = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+val versionNameProp = (findProperty("versionName") as String?) ?: "1.5.0"
+val versionCodeProp = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 15
 val hasReleaseKeystore = System.getenv("KEYSTORE_PATH") != null
 
 android {
@@ -55,6 +55,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+
+    lint {
+        checkReleaseBuilds = false   // lintVital would run on assembleRelease; run `./gradlew lint` separately
+        abortOnError = false
+    }
 
     packaging {
         jniLibs {

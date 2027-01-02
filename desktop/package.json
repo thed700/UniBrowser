@@ -1,7 +1,7 @@
 {
   "name": "unibrowser-desktop",
   "productName": "UniBrowser",
-  "version": "0.1.0",
+  "version": "1.5.0",
   "description": "Browser with a built-in media sniffer and download manager",
   "license": "GPL-3.0-or-later",
   "author": "UniBrowser contributors",

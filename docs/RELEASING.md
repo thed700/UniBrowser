@@ -5,7 +5,7 @@ Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`, which builds Androi
 A tag containing `-` (e.g. `v0.2.0-rc1`) is marked as a pre-release.
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v1.5.0 && git push origin v1.5.0
 ```
 
 ## One-time setup: Android signing

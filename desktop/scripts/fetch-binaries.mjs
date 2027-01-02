@@ -20,6 +20,7 @@ const cache = join(root, '.cache', 'downloads');
 mkdirSync(out, { recursive: true }); mkdirSync(cache, { recursive: true });
 const exe = (n) => (platform === 'win' ? `${n}.exe` : n);
 
+// Pinned where upstream offers stable URLs; "latest" ones are verified against the checksum file published next to them.
 const SRC = {
   ytdlp: {
     file: platform === 'win' ? 'yt-dlp.exe' : 'yt-dlp_linux',
@@ -31,6 +32,7 @@ const SRC = {
     base: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/',
     sums: 'checksums.sha256',
   },
+  // yt-dlp needs a JavaScript runtime to extract from YouTube; it auto-detects `deno` on PATH (we prepend resources/bin).
   deno: {
     file: platform === 'win' ? 'deno-x86_64-pc-windows-msvc.zip' : 'deno-x86_64-unknown-linux-gnu.zip',
     base: 'https://github.com/denoland/deno/releases/latest/download/',
@@ -58,17 +60,10 @@ async function fetchVerified({ file, base, sums }) {
     const sumsFile = join(cache, `${file}.sums`);
     rmSync(sumsFile, { force: true });
     await download(base + sums, sumsFile);
-    const content = readFileSync(sumsFile, 'utf8');
-    const line =
-      content.split(/\r?\n/).find((l) => l.includes(file)) ||
-      content.split(/\r?\n/).find((l) => /^[0-9a-fA-F]{64}/.test(l.trim()));
+    const line = readFileSync(sumsFile, 'utf8').split(/\r?\n/).find((l) => l.trim().endsWith(file));
     if (!line) throw new Error(`no checksum for ${file} in ${sums}`);
-    const expected = line.trim().split(/\s+/)[0].replace(/^\*/, '').toLowerCase();
-    const actual = sha256(dest).toLowerCase();
-    if (actual !== expected) {
-      rmSync(dest, { force: true });
-      throw new Error(`checksum mismatch for ${file}: expected ${expected}, got ${actual}`);
-    }
+    const expected = line.trim().split(/\s+/)[0].toLowerCase();
+    if (sha256(dest) !== expected) { rmSync(dest, { force: true }); throw new Error(`checksum mismatch for ${file}`); }
     console.log(`  sha256 ok (${expected.slice(0, 12)}…)`);
   }
   return dest;
@@ -79,14 +74,12 @@ function extract(archive, into) {
   const isZip = archive.endsWith('.zip');
   let r;
   if (process.platform === 'win32') {
+    // Do NOT use the bare `tar`: under Git Bash it is GNU tar, which reads "D:\..." as a remote host and cannot do zip.
+    // Windows' own bsdtar handles both zip and tar.xz.
     const bsdtar = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
     r = existsSync(bsdtar) && spawnSync(bsdtar, ['-xf', archive, '-C', into], { stdio: 'inherit' });
     if ((!r || r.status !== 0) && isZip) {
-      r = spawnSync(
-        'powershell',
-        ['-NoProfile', '-NonInteractive', '-Command', `Expand-Archive -LiteralPath '${archive}' -DestinationPath '${into}' -Force`],
-        { stdio: 'inherit' }
-      );
+      r = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `Expand-Archive -LiteralPath '${archive}' -DestinationPath '${into}' -Force`], { stdio: 'inherit' });
     }
   } else if (isZip) {
     r = spawnSync('unzip', ['-q', '-o', archive, '-d', into], { stdio: 'inherit' });

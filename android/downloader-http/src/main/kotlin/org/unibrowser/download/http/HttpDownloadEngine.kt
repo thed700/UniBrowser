@@ -117,12 +117,12 @@ class HttpDownloadEngine(
 
     private fun probe(url: String, headers: Map<String, String>, title: String?): Probe {
         val req = Request.Builder().url(url).applyHeaders(headers).header("Range", "bytes=0-0").build()
-        client.newCall(req).execute().use { r ->
+        return client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             val range = r.header("Content-Range")                       // bytes 0-0/12345
             val partial = r.code == 206 && range != null
-            val total = if (partial) range!!.substringAfter('/').toLongOrNull() ?: -1L else r.header("Content-Length")?.toLongOrNull() ?: -1L
-            return Probe(total, partial, FileNames.choose(r.header("Content-Disposition"), r.request.url.toString(), title))
+            val total = if (partial) range?.substringAfter('/')?.toLongOrNull() ?: -1L else r.header("Content-Length")?.toLongOrNull() ?: -1L
+            Probe(total, partial, FileNames.choose(r.header("Content-Disposition"), r.request.url.toString(), title))
         }
     }
 

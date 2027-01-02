@@ -78,16 +78,17 @@ class DownloadQueue(
     }
 
     fun cancel(id: String) {
-        val task: DownloadTask?
-        synchronized(lock) {
-            task = find(id)
-            if (task == null || task.state == DownloadState.Completed) return
-            mutate(id) { it.copy(state = DownloadState.Canceled) }
-            jobs.remove(id)?.cancel()
-        }
-        task?.let { t ->
-            scope.launch { runCatching { engines.getValue(t.engine).value.cleanup(t) } }
-        }
+        val task = synchronized(lock) {
+            val t = find(id)
+            if (t != null && t.state != DownloadState.Completed) {
+                mutate(id) { it.copy(state = DownloadState.Canceled) }
+                jobs.remove(id)?.cancel()
+                t
+            } else {
+                null
+            }
+        } ?: return
+        scope.launch { runCatching { engines.getValue(task.engine).value.cleanup(task) } }
         schedule()
     }
 
