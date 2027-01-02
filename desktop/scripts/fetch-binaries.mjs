@@ -53,17 +53,31 @@ async function download(url, dest) {
 
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
-async function fetchVerified({ file, base, sums }) {
+async function fetchVerified(src, retry = true) {
+  const { file, base, sums } = src;
   const dest = join(cache, file);
   await download(base + file, dest);
   if (sums) {
     const sumsFile = join(cache, `${file}.sums`);
     rmSync(sumsFile, { force: true });
     await download(base + sums, sumsFile);
-    const line = readFileSync(sumsFile, 'utf8').split(/\r?\n/).find((l) => l.trim().endsWith(file));
-    if (!line) throw new Error(`no checksum for ${file} in ${sums}`);
-    const expected = line.trim().split(/\s+/)[0].toLowerCase();
-    if (sha256(dest) !== expected) { rmSync(dest, { force: true }); throw new Error(`checksum mismatch for ${file}`); }
+    // Accepts "<hash>  <file>" lists (yt-dlp, BtbN) and single-asset files, including PowerShell
+    // Get-FileHash output ("Hash : ABC..." + "Path : C:\\...\\file.zip"), whose hash is upper-case.
+    const text = readFileSync(sumsFile, 'utf8');
+    const hex = /\b[0-9a-fA-F]{64}\b/g;
+    const namedLine = text.split(/\r?\n/).find((l) => l.includes(file) && /\b[0-9a-fA-F]{64}\b/.test(l));
+    let expected = namedLine && namedLine.match(hex)[0];
+    if (!expected) {
+      const all = [...new Set(text.match(hex) || [])];
+      if (all.length === 1) expected = all[0];
+    }
+    if (!expected) throw new Error(`no checksum for ${file} in ${sums}`);
+    expected = expected.toLowerCase();
+    if (sha256(dest) !== expected) {
+      rmSync(dest, { force: true });
+      if (retry) { console.log('  checksum mismatch (stale cache or moving "latest" tag), downloading again'); return fetchVerified(src, false); }
+      throw new Error(`checksum mismatch for ${file}`);
+    }
     console.log(`  sha256 ok (${expected.slice(0, 12)}…)`);
   }
   return dest;
