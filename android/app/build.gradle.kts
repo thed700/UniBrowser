@@ -17,17 +17,9 @@ android {
         targetSdk = 36
         versionCode = versionCodeProp
         versionName = versionNameProp
-    }
 
-    // One APK per ABI plus a universal one. (If AGP rejects `splits` under its new DSL, move this block
-    // to an `androidComponents { }` configuration or ship `ndk.abiFilters` flavors instead.)
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a")
-            isUniversalApk = true
-        }
+        // ABI selection (one APK per build): -Pabi=arm64-v8a | -Pabi=armeabi-v7a | default = both (universal).
+        ndk { abiFilters += ((findProperty("abi") as String?) ?: "arm64-v8a,armeabi-v7a").split(',') }
     }
 
     signingConfigs {

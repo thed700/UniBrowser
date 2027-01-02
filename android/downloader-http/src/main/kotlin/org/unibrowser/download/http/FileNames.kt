@@ -19,8 +19,8 @@ internal object FileNames {
     }
 
     fun fromUrl(url: String): String? = runCatching {
-        val last = URI(url).path.orEmpty().substringAfterLast('/')
-        if (last.isEmpty()) null else URLDecoder.decode(last, "UTF-8")
+        val last = URI(url).rawPath.orEmpty().substringAfterLast('/')
+        if (last.isEmpty()) null else URLDecoder.decode(last.replace("+", "%2B"), "UTF-8")
     }.getOrNull()
 
     fun choose(contentDisposition: String?, url: String, title: String?): String =

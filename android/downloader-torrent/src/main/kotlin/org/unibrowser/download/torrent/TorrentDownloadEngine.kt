@@ -35,7 +35,10 @@ class TorrentDownloadEngine(private val saveDir: File) : DownloadEngine {
         val url = task.source.url
         val data: ByteArray = withContext(Dispatchers.IO) {
             if (url.startsWith("magnet:", ignoreCase = true)) {
-                session.fetchMagnet(url, 90, saveDir) ?: error("Could not fetch torrent metadata (no peers?)")
+                // DHT needs a few seconds to bootstrap after start(), so the first attempts may return null.
+                var meta: ByteArray? = null
+                repeat(3) { if (meta == null) meta = session.fetchMagnet(url, 30, saveDir) }
+                meta ?: error("Could not fetch torrent metadata (no peers or DHT not ready)")
             } else {
                 URL(url).openStream().use { it.readBytes() }
             }

@@ -77,6 +77,7 @@ class HttpDownloadEngine(
 
         val downloaded = AtomicLong(st.segs.sumOf { it.done })
         val raf = RandomAccessFile(part, "rw")
+        var finished = false
         try {
             coroutineScope {
                 val reporter = launch {
@@ -98,9 +99,10 @@ class HttpDownloadEngine(
             val target = FileNames.unique(dir, st.name)
             if (!part.renameTo(target)) part.copyTo(target, overwrite = true).also { part.delete() }
             stateFile.delete()
+            finished = true
             send(DownloadUpdate.Completed(target.absolutePath))
         } finally {
-            withContext(NonCancellable) { runCatching { raf.close() }; saveState(stateFile, st) }
+            withContext(NonCancellable) { runCatching { raf.close() }; if (!finished) saveState(stateFile, st) }
         }
     }
 

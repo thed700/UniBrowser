@@ -19,7 +19,7 @@ with kotlinx.serialization in strict mode (`android/core-model/.../ContractFixtu
 
 ## Android modules
 ```
-:app               Compose UI, manual DI (AppContainer), foreground service, ABI splits + signing
+:app               Compose UI, manual DI (AppContainer), foreground service, ABI filters + signing
 :core-model        DownloadTask, MediaCandidate, EngineId (pure Kotlin, serializable)
 :core-ui           Theme
 :browser-engine    BrowserEngine interface, UrlInput            (pure Kotlin)
@@ -37,7 +37,7 @@ response and sends hits to the app via native messaging; `GeckoBrowserEngine` tu
 **Laziness.** Dynamic feature modules are Play-only, so instead every engine is a `Lazy` in `AppContainer`: libtorrent and
 Python/yt-dlp are initialised on the first task that needs them. Downloads run in-process under a foreground service.
 
-**ABIs.** `splits.abi` produces `arm64-v8a`, `armeabi-v7a` and a universal APK. `useLegacyPackaging = true` is required
+**ABIs.** The release workflow builds three times with `-Pabi=...` (`ndk.abiFilters`): `arm64-v8a`, `armeabi-v7a`, and both (universal). `useLegacyPackaging = true` is required
 because youtubedl-android executes binaries shipped as `.so` files.
 
 ## Desktop

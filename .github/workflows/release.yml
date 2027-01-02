@@ -36,14 +36,16 @@ jobs:
           fi
           export KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
           VER="${GITHUB_REF_NAME#v}"
-          ./gradlew :app:assembleRelease -PversionName="$VER" -PversionCode="$GITHUB_RUN_NUMBER"
-      - name: Collect
-        run: |
           mkdir -p ../out
-          for f in app/build/outputs/apk/release/*.apk; do
-            n=$(basename "$f" | sed -E 's/^app-//; s/-release//')
-            cp "$f" "../out/UniBrowser-${GITHUB_REF_NAME}-android-$n"
-          done
+          build() {   # $1 = abi list for Gradle, $2 = file name suffix
+            rm -rf app/build/outputs/apk/release
+            ./gradlew :app:assembleRelease -PversionName="$VER" -PversionCode="$GITHUB_RUN_NUMBER" -Pabi="$1"
+            APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+            cp "$APK" "../out/UniBrowser-${GITHUB_REF_NAME}-android-$2.apk"
+          }
+          build arm64-v8a arm64-v8a
+          build armeabi-v7a armeabi-v7a
+          build arm64-v8a,armeabi-v7a universal
           ls -la ../out
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out/*, if-no-files-found: error }
