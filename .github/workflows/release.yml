@@ -98,7 +98,7 @@ jobs:
           echo "android: ${{ needs.android.result }}, windows: ${{ needs.windows.result }}, linux: ${{ needs.linux.result }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Checksums
         run: cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: out/*
           generate_release_notes: true
